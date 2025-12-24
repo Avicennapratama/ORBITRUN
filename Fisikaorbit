@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ORBITRUN — ULTIMATE (Mentok Paling Mentok)</title>
+<style>
+  :root{
+    --bg0:#02030a; --bg1:#050714;
+    --panel:rgba(255,255,255,.06); --border:rgba(255,255,255,.14);
+    --text:#eaf0ff; --muted:#a7b3cc;
+    --accent:#9ad7ff; --ok:#7ee7c2; --warn:#ffd37a; --bad:#ff8fa3;
+    --shadow:0 16px 60px rgba(0,0,0,.55);
+    --r:14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New";
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    background: linear-gradient(180deg, var(--bg1), var(--bg0));
+    overflow:hidden;
+  }
+  .app{
+    height:100%;
+    display:grid;
+    grid-template-columns: 410px 1fr;
+    gap:12px;
+    padding:12px;
+  }
+  @media (max-width: 1024px){
+    body{ overflow:auto; }
+    .app{ grid-template-columns: 1fr; height:auto; }
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    backdrop-filter: blur(10px);
+  }
+  .head{
+    padding:12px 14px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), transparent);
+  }
+  .brand{ display:flex; flex-direction:column; gap:3px; }
+  .brand .t{ font-weight:900; letter-spacing:1px; }
+  .brand .s{ font-size:12px; color:var(--muted); }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:flex-end; }
+
+  .btn, select, input{ font:inherit; color:var(--text); }
+  .btn{
+    border:1px solid var(--border);
+    background: rgba(0,0,0,.25);
+    padding:9px 10px;
+    border-radius:12px;
+    cursor:pointer;
+    transition: transform .06s ease, background .12s ease, border-color .12s ease;
+    user-select:none;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover{ background: rgba(255,255,255,.08); }
+  .btn:active{ transform: translateY(1px); }
+  .btn.primary{ border-color: rgba(154,215,255,.55); background: rgba(154,215,255,.12); }
+  .btn.ok{ border-color: rgba(126,231,194,.55); background: rgba(126,231,194,.12); }
+  .btn.bad{ border-color: rgba(255,143,163,.55); background: rgba(255,143,163,.10); }
+  .btn.ghost{ background: transparent; }
+
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 10px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background: rgba(0,0,0,.18);
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .tabs{
+    display:flex; gap:8px; padding:10px 12px;
+    border-bottom:1px solid var(--border);
+    background: rgba(0,0,0,.12);
+    overflow:auto;
+  }
+  .tab{
+    border:1px solid var(--border);
+    background: rgba(0,0,0,.18);
+    padding:7px 10px;
+    border-radius:999px;
+    cursor:pointer;
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .tab.active{
+    color:var(--text);
+    border-color: rgba(154,215,255,.55);
+    background: rgba(154,215,255,.12);
+  }
+  .panel{ padding:12px; display:none; gap:10px; }
+  .panel.active{ display:grid; }
+  .field label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .field input[type="number"], .field select, .field input[type="text"]{
+    width:100%;
+    padding:9px 10px;
+    border-radius:12px;
+    background: rgba(0,0,0,.25);
+    border:1px solid var(--border);
+    outline:none;
+  }
+  .field input[type="range"]{ width:100%; accent-color: var(--accent); }
+  .grid2{ display:grid; grid-template-columns: 1fr 150px; gap:10px; align-items:center; }
+  .grid3{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+  @media (max-width: 1024px){ .grid3{ grid-template-columns: 1fr; } }
+  .hint{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.45;
+    padding:10px;
+    border-radius:12px;
+    border:1px dashed rgba(255,255,255,.18);
+    background: rgba(0,0,0,.14);
+  }
+  kbd{
+    font-family:var(--mono);
+    background: rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);
+    border-bottom-width:2px;
+    padding:2px 6px;
+    border-radius:8px;
+    color:var(--text);
+  }
+
+  .right{
+    display:grid;
+    grid-template-rows: auto 1fr auto;
+    gap:12px;
+    min-height: 660px;
+  }
+  .arenaWrap{ position:relative; padding:10px; display:grid; gap:10px; }
+  canvas{
+    width:100%;
+    border-radius:var(--r);
+    border:1px solid var(--border);
+    background: rgba(0,0,0,.35);
+    display:block;
+    touch-action:none; /* IMPORTANT: for pan/zoom on mobile */
+  }
+  .hud{
+    position:absolute;
+    inset: 18px 18px auto 18px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    pointer-events:none;
+  }
+  .hudBox{
+    background: rgba(0,0,0,.38);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;
+    padding:10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    min-width: 300px;
+  }
+  .hudTitle{
+    font-weight:900; letter-spacing:.8px; font-size:12px;
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .hudGrid{
+    display:grid; grid-template-columns: 1fr 1fr; gap:8px;
+    font-family: var(--mono); font-size:12px;
+    color:rgba(255,255,255,.82);
+  }
+  .hudGrid .k{ color:rgba(167,179,204,.9); }
+
+  .mini{
+    position:absolute; right:18px; bottom:18px;
+    width:190px; height:190px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.35);
+    pointer-events:none;
+  }
+
+  .statusbar{
+    padding:10px 12px;
+    border-top:1px solid var(--border);
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:12px;
+    background: rgba(0,0,0,.12);
+  }
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:18px;
+    transform:translateX(-50%);
+    padding:10px 12px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);
+    background: rgba(0,0,0,.72);
+    color:var(--text);
+    font-size:12px;
+    box-shadow: var(--shadow);
+    opacity:0;
+    transition: opacity .18s ease, transform .18s ease;
+    pointer-events:none;
+    z-index:9999;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(-4px); }
+
+  /* mobile joystick */
+  .joy{
+    position:absolute;
+    left:18px; bottom:18px;
+    width:150px; height:150px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.18);
+    background: rgba(0,0,0,.18);
+    display:none;
+    pointer-events:auto;
+    touch-action:none;
+  }
+  .joy .nub{
+    position:absolute;
+    left:50%; top:50%;
+    width:56px; height:56px;
+    transform:translate(-50%,-50%);
+    border-radius:999px;
+    background: rgba(154,215,255,.20);
+    border:1px solid rgba(154,215,255,.30);
+  }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- LEFT -->
+  <section class="card">
+    <div class="head">
+      <div class="brand">
+        <div class="t">ORBITRUN — ULTIMATE</div>
+        <div class="s">N-body • atmo heating • maneuver nodes • ghost trial • photo mode • arena FS</div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btnFS">⛶ Arena FS</button>
+        <button class="btn ghost" id="btnHUD">🎬 HUD</button>
+        <button class="btn ghost" id="btnPhoto">📷 Photo</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="play">Play</button>
+      <button class="tab" data-tab="world">World</button>
+      <button class="tab" data-tab="nav">Nav</button>
+      <button class="tab" data-tab="visual">Visual</button>
+      <button class="tab" data-tab="tools">Tools</button>
+    </div>
+
+    <!-- PLAY -->
+    <div class="panel active" id="panel-play">
+      <div class="grid3">
+        <button class="btn primary" id="btnPlay">▶ Play</button>
+        <button class="btn ok" id="btnStep">⏭ Step</button>
+        <button class="btn bad" id="btnReset">⟲ Reset</button>
+      </div>
+
+      <div class="grid3">
+        <button class="btn" id="btnTrial">🏁 Start Trial</button>
+        <button class="btn" id="btnGhost">👻 Ghost</button>
+        <button class="btn" id="btnMap">🗺 Map</button>
+      </div>
+
+      <div class="field">
+        <label>Mode</label>
+        <select id="mode">
+          <option value="sandbox">Sandbox</option>
+          <option value="timetrial">Time Trial (gates + laps)</option>
+          <option value="slingshot">Slingshot Score</option>
+          <option value="reentry">Reentry Challenge</option>
+        </select>
+      </div>
+
+      <div class="hint">
+        <b>Map (Google Maps feel):</b> drag pan kapanpun • wheel/pinch zoom • dbl click center • <kbd>F</kbd> follow toggle<br/>
+        <b>Ship:</b> <kbd>WASD</kbd> thrust • <kbd>Q/E</kbd> rotate • <kbd>Shift</kbd> boost • <kbd>X</kbd> cut<br/>
+        <b>Nav:</b> <kbd>N</kbd> add node • drag handle pro/retro • <kbd>Del</kbd> remove node • Execute = Nav<br/>
+        <b>FS:</b> <kbd>Enter</kbd> arena fullscreen
+      </div>
+    </div>
+
+    <!-- WORLD -->
+    <div class="panel" id="panel-world">
+      <div class="grid2 field"><label>r₀</label><input id="r0" type="number" value="150" min="20" step="1" /></div>
+      <div class="grid2 field"><label>v₀</label><input id="v0" type="number" value="2.600" step="0.001" /></div>
+      <div class="grid2 field"><label>Planet mass M</label><input id="M" type="number" value="1000" min="1" step="10" /></div>
+      <div class="grid2 field"><label>G</label><input id="G" type="number" value="1.000" min="0.0001" step="0.001" /></div>
+      <div class="grid2 field"><label>dt</label><input id="dt" type="number" value="0.050" min="0.0005" step="0.001" /></div>
+
+      <div class="grid3">
+        <span class="pill"><input id="follow" type="checkbox" checked /> Follow</span>
+        <span class="pill"><input id="minimap" type="checkbox" checked /> Minimap</span>
+        <span class="pill"><input id="orbits" type="checkbox" checked /> Orbits</span>
+      </div>
+
+      <div class="grid3">
+        <span class="pill"><input id="atmo" type="checkbox" checked /> Atmosphere</span>
+        <span class="pill"><input id="nbody" type="checkbox" checked /> N-body Moon</span>
+        <span class="pill"><input id="collideMoon" type="checkbox" checked /> Moon collision</span>
+      </div>
+
+      <div class="field">
+        <label>Atmosphere thickness</label>
+        <input id="atmoK" type="range" min="0" max="100" value="38" />
+        <div class="pill" id="atmoLbl">atmo: 38</div>
+      </div>
+
+      <div class="field">
+        <label>Moon orbit radius</label>
+        <input id="moonR" type="range" min="25" max="120" value="52" />
+        <div class="pill" id="moonRLbl">moonR: 52</div>
+      </div>
+
+      <div class="field">
+        <label>Moon mass ratio (moonM / planetM)</label>
+        <input id="moonMass" type="range" min="0" max="100" value="6" />
+        <div class="pill" id="moonMLbl">moonM: 0.06×</div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="panel" id="panel-nav">
+      <div class="grid3">
+        <button class="btn" id="btnAddNode">➕ Node</button>
+        <button class="btn" id="btnDelNode">🗑 Node</button>
+        <button class="btn" id="btnExecNode">🔥 Execute</button>
+      </div>
+
+      <div class="field">
+        <label>Node Δv scale</label>
+        <input id="dvScale" type="range" min="10" max="200" value="75" />
+        <div class="pill" id="dvLbl">Δv: 0.75</div>
+      </div>
+
+      <div class="hint">
+        Node punya 2 handle: <b>prograde</b> & <b>retrograde</b>. Drag untuk mengubah Δv. Preview orbit update realtime.
+      </div>
+    </div>
+
+    <!-- VISUAL -->
+    <div class="panel" id="panel-visual">
+      <div class="field">
+        <label>Star density (natural)</label>
+        <input id="skyDen" type="range" min="0" max="100" value="55" />
+        <div class="pill" id="skyLbl">sky: 55</div>
+      </div>
+      <div class="field">
+        <label>Bloom (tasteful)</label>
+        <input id="bloom" type="range" min="0" max="100" value="18" />
+        <div class="pill" id="bloomLbl">bloom: 18</div>
+      </div>
+      <div class="field">
+        <label>Exposure</label>
+        <input id="exposure" type="range" min="30" max="170" value="100" />
+        <div class="pill" id="expLbl">exp: 1.00</div>
+      </div>
+
+      <div class="grid3">
+        <span class="pill"><input id="vignette" type="checkbox" checked /> Vignette</span>
+        <span class="pill"><input id="twinkle" type="checkbox" checked /> Twinkle</span>
+        <span class="pill"><input id="shooting" type="checkbox" checked /> Shooting</span>
+      </div>
+
+      <div class="grid3">
+        <span class="pill"><input id="craters" type="checkbox" checked /> Moon craters</span>
+        <span class="pill"><input id="atmoGlow" type="checkbox" checked /> Atmo glow</span>
+        <span class="pill"><input id="trail" type="checkbox" checked /> Trail</span>
+      </div>
+
+      <div class="hint">Photo mode: hide HUD + grain + export 4K PNG.</div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="panel" id="panel-tools">
+      <div class="grid3">
+        <button class="btn" id="btnSave">💾 Save cfg</button>
+        <button class="btn" id="btnLoad">📂 Load cfg</button>
+        <button class="btn bad" id="btnClearSave">🗑 Clear</button>
+      </div>
+
+      <div class="grid3">
+        <button class="btn" id="btnPNG">🖼 4K PNG</button>
+        <button class="btn" id="btnRunCode">🔗 Run code</button>
+        <button class="btn" id="btnImportRun">⬇ Import</button>
+      </div>
+
+      <div class="field">
+        <label>Replay scrub (rewind buffer)</label>
+        <input id="scrub" type="range" min="0" max="1000" value="1000" />
+        <div class="pill" id="scrubLbl">scrub: live</div>
+      </div>
+
+      <div class="hint">Run code = seed + config + best run. Bisa share ke teman.</div>
+    </div>
+  </section>
+
+  <!-- RIGHT -->
+  <section class="card right">
+    <div class="head">
+      <div class="brand">
+        <div class="t">ARENA</div>
+        <div class="s">Google-maps pan/zoom • n-body • nodes • reentry glow</div>
+      </div>
+      <div class="row">
+        <span class="pill" id="fpsP">fps: —</span>
+        <span class="pill" id="stateP">idle</span>
+        <span class="pill" id="trialP">trial: —</span>
+        <span class="pill" id="zoomP">zoom: —</span>
+      </div>
+    </div>
+
+    <div class="arenaWrap card" id="arenaWrap" style="margin:10px; border-radius:14px;">
+      <canvas id="orbit" style="border:none;"></canvas>
+
+      <div class="hud" id="hud">
+        <div class="hudBox">
+          <div class="hudTitle"><span>SHIP</span><span id="warnTxt" style="color:rgba(255,211,122,.95)"></span></div>
+          <div class="hudGrid">
+            <div class="k">r</div><div id="hudR">—</div>
+            <div class="k">v</div><div id="hudV">—</div>
+            <div class="k">E</div><div id="hudE">—</div>
+            <div class="k">heat</div><div id="hudHeat">—</div>
+          </div>
+        </div>
+
+        <div class="hudBox">
+          <div class="hudTitle"><span>ORBIT</span><span id="hudType" style="font-family:var(--mono)">—</span></div>
+          <div class="hudGrid">
+            <div class="k">a</div><div id="hudA">—</div>
+            <div class="k">e</div><div id="hudEc">—</div>
+            <div class="k">rp</div><div id="hudRp">—</div>
+            <div class="k">ra</div><div id="hudRa">—</div>
+          </div>
+        </div>
+
+        <div class="hudBox">
+          <div class="hudTitle"><span>NAV</span><span style="font-family:var(--mono)">N • drag</span></div>
+          <div class="hudGrid">
+            <div class="k">node</div><div id="hudNode">—</div>
+            <div class="k">Δv</div><div id="hudDv">—</div>
+            <div class="k">lap</div><div id="hudLap">—</div>
+            <div class="k">gate</div><div id="hudGate">—</div>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="mini" class="mini" width="190" height="190"></canvas>
+
+      <div class="joy" id="joy">
+        <div class="nub" id="nub"></div>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span class="pill">Mouse world: <span id="mouseP" style="font-family:var(--mono)">—</span></span>
+      <span class="pill">Tip: dblclick center • wheel/pinch zoom • drag pan like maps</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast">—</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------------- DOM ----------------
+  const $ = (id)=>document.getElementById(id);
+  const tabs=[...document.querySelectorAll(".tab")];
+  const panels={
+    play:$("panel-play"),
+    world:$("panel-world"),
+    nav:$("panel-nav"),
+    visual:$("panel-visual"),
+    tools:$("panel-tools")
+  };
+
+  const btnFS=$("btnFS"), btnHUD=$("btnHUD"), btnPhoto=$("btnPhoto");
+  const btnPlay=$("btnPlay"), btnStep=$("btnStep"), btnReset=$("btnReset");
+  const btnTrial=$("btnTrial"), btnGhost=$("btnGhost"), btnMap=$("btnMap");
+  const btnAddNode=$("btnAddNode"), btnDelNode=$("btnDelNode"), btnExecNode=$("btnExecNode");
+  const btnSave=$("btnSave"), btnLoad=$("btnLoad"), btnClearSave=$("btnClearSave");
+  const btnPNG=$("btnPNG"), btnRunCode=$("btnRunCode"), btnImportRun=$("btnImportRun");
+
+  const modeSel=$("mode");
+
+  const r0I=$("r0"), v0I=$("v0"), MI=$("M"), GI=$("G"), dtI=$("dt");
+  const followCB=$("follow"), minimapCB=$("minimap"), orbitsCB=$("orbits");
+  const atmoCB=$("atmo"), nbodyCB=$("nbody"), collideMoonCB=$("collideMoon");
+  const atmoK=$("atmoK"), atmoLbl=$("atmoLbl");
+  const moonR=$("moonR"), moonRLbl=$("moonRLbl");
+  const moonMass=$("moonMass"), moonMLbl=$("moonMLbl");
+
+  const dvScale=$("dvScale"), dvLbl=$("dvLbl");
+  const skyDen=$("skyDen"), skyLbl=$("skyLbl");
+  const bloom=$("bloom"), bloomLbl=$("bloomLbl");
+  const exposure=$("exposure"), expLbl=$("expLbl");
+  const vignette=$("vignette"), twinkle=$("twinkle"), shooting=$("shooting");
+  const craters=$("craters"), atmoGlow=$("atmoGlow"), trailCB=$("trail");
+  const scrub=$("scrub"), scrubLbl=$("scrubLbl");
+
+  const fpsP=$("fpsP"), stateP=$("stateP"), trialP=$("trialP"), zoomP=$("zoomP");
+  const warnTxt=$("warnTxt");
+  const hudR=$("hudR"), hudV=$("hudV"), hudE=$("hudE"), hudHeat=$("hudHeat");
+  const hudType=$("hudType"), hudA=$("hudA"), hudEc=$("hudEc"), hudRp=$("hudRp"), hudRa=$("hudRa");
+  const hudNode=$("hudNode"), hudDv=$("hudDv"), hudLap=$("hudLap"), hudGate=$("hudGate");
+  const mouseP=$("mouseP");
+
+  const arenaWrap=$("arenaWrap");
+  const orbitC=$("orbit");
+  const miniC=$("mini");
+  const o=orbitC.getContext("2d");
+  const m=miniC.getContext("2d");
+
+  const joy=$("joy"), nub=$("nub");
+  const toast=$("toast");
+  let toastTimer=null;
+  const showToast=(msg)=>{
+    toast.textContent=msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove("show"), 1300);
+  };
+
+  // ---------------- Tabs ----------------
+  function setTab(name){
+    tabs.forEach(t=>t.classList.toggle("active", t.dataset.tab===name));
+    Object.entries(panels).forEach(([k,p])=>p.classList.toggle("active", k===name));
+  }
+  tabs.forEach(t=>t.addEventListener("click", ()=>setTab(t.dataset.tab)));
+
+  // ---------------- Utils ----------------
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const hypot=Math.hypot;
+
+  function xorshift32(seed){
+    let x = seed|0;
+    return ()=>{ x ^= x<<13; x ^= x>>>17; x ^= x<<5; return (x>>>0)/4294967296; };
+  }
+  function resizeCanvasToDisplaySize(canvas){
+    const dpr=Math.max(1, window.devicePixelRatio||1);
+    const rect=canvas.getBoundingClientRect();
+    const w=Math.max(2, Math.round(rect.width*dpr));
+    const h=Math.max(2, Math.round(rect.height*dpr));
+    if(canvas.width!==w || canvas.height!==h){
+      canvas.width=w; canvas.height=h;
+      return true;
+    }
+    return false;
+  }
+
+  // ---------------- Core Sim State ----------------
+  const sim = {
+    seed: (Date.now()|0) ^ ((Math.random()*1e9)|0),
+    running:false,
+    mapMode:false,
+    photoMode:false,
+    t:0,
+    G:1, M:1000, dt:0.05,
+
+    x:150, y:0, vx:0, vy:2.6,
+    heading: Math.PI/2,
+
+    thrust: 0.95,
+    boostMul: 2.2,
+    mass: 1.0,
+    fuelCap: 150,
+    fuel: 150,
+
+    // camera
+    camScale: 2.2,
+    camScaleVel: 0,
+    panX: 0, panY: 0,
+
+    // "maps feel"
+    follow: true,
+    followWeight: 1.0,     // 1=full follow, 0=free
+    followTarget: 1.0,     // spring target
+    followSpring: 0.12,    // smooth snap
+    lookAhead: 0.22,
+    spring: 0.16,
+
+    // gesture / drag
+    dragging:false,
+    dragStart:{x:0,y:0},
+    panStart:{x:0,y:0},
+    dragPointers:new Map(), // pointerId -> {x,y}
+    pinchStart:null,
+
+    trail: [],
+    maxTrail: 2600,
+    rewind: [],
+    rewindMax: 1600,
+
+    moon: { ang:0.0, r:52, muRatio:0.06, x:52, y:0, radius:6.6 },
+
+    atmoK: 0.38,
+    atmoTop: 80,
+    planetRadius: 12,
+
+    score: 0,
+
+    trial: {
+      active:false,
+      finished:false,
+      laps: 3,
+      lap: 0,
+      gateIndex: 0,
+      gateCount: 8,
+      time: 0,
+      bestTime: null,
+      gates: []
+    },
+
+    recording:false,
+    inputLog: [],
+    logAcc:0,
+    bestRun: null,
+    showGhost: false,
+    ghost: {active:false, idx:0, t:0, x:0,y:0,vx:0,vy:0, heading:0, inputLog:[], cfg:null, _lastMask:0},
+
+    node: null,
+    draggingHandle: null,
+  };
+
+  // ---------------- Sky ----------------
+  const SKY = { inited:false, w:0,h:0, seed:0, stars: [], milky:null, vignette:null, shooting:[] };
+
+  function initSky(){
+    SKY.inited=true;
+    SKY.w=orbitC.width; SKY.h=orbitC.height;
+    SKY.seed=(sim.seed ^ 0x9e3779b9)|0;
+    const rnd=xorshift32(SKY.seed);
+
+    SKY.stars=[];
+    const den=parseInt(skyDen.value,10)/100;
+    const area=(SKY.w*SKY.h)/(1120*620);
+    const count=Math.floor(1600*area*(0.18+den*1.05));
+
+    function starRGB(){
+      const t=rnd();
+      if(t<0.08) return [215,225,255];
+      if(t<0.16) return [255,236,210];
+      if(t<0.19) return [255,220,220];
+      return [245,248,255];
+    }
+
+    for(let i=0;i<count;i++){
+      const z = 0.2 + Math.pow(rnd(), 1.25)*2.2;
+      const u=rnd();
+      const mag=Math.pow(u, 5.1);
+      const a=0.02 + (1.0-mag)*0.98;
+      const r = (0.35 + rnd()*1.35) * (1.0/Math.sqrt(z));
+      SKY.stars.push({
+        x:rnd()*SKY.w,
+        y:rnd()*SKY.h,
+        z, r, a,
+        rgb: starRGB(),
+        tw:(rnd()<0.18)?(0.18+rnd()*0.65):0,
+        ph:rnd()*Math.PI*2,
+        halo:(rnd()<0.04)?(0.6+rnd()*1.6):0
+      });
+    }
+
+    SKY.milky=document.createElement("canvas");
+    SKY.milky.width=SKY.w; SKY.milky.height=SKY.h;
+    const mw=SKY.milky.getContext("2d");
+
+    const grad=mw.createLinearGradient(0,SKY.h*0.20,SKY.w,SKY.h*0.90);
+    grad.addColorStop(0.00,"rgba(255,255,255,0)");
+    grad.addColorStop(0.42,"rgba(255,255,255,0.035)");
+    grad.addColorStop(0.55,"rgba(255,255,255,0.065)");
+    grad.addColorStop(0.70,"rgba(255,255,255,0.035)");
+    grad.addColorStop(1.00,"rgba(255,255,255,0)");
+    mw.fillStyle=grad;
+    mw.fillRect(0,0,SKY.w,SKY.h);
+
+    mw.globalCompositeOperation="lighter";
+    const dustN=Math.floor(12000*area*(0.18+den));
+    for(let i=0;i<dustN;i++){
+      const x=rnd()*SKY.w;
+      const y=rnd()*SKY.h;
+      const band=(x/SKY.w)*0.82 + 0.22;
+      const dy=Math.abs((y/SKY.h)-band);
+      if(dy>0.22) continue;
+      const a=0.006 + rnd()*0.03;
+      mw.fillStyle=`rgba(255,255,255,${a})`;
+      mw.fillRect(x,y,1,1);
+    }
+    mw.globalAlpha=0.28;
+    mw.drawImage(SKY.milky,-6,-2);
+    mw.drawImage(SKY.milky, 6, 2);
+    mw.globalAlpha=1;
+
+    SKY.vignette=document.createElement("canvas");
+    SKY.vignette.width=SKY.w; SKY.vignette.height=SKY.h;
+    const vg=SKY.vignette.getContext("2d");
+    const R=Math.max(SKY.w,SKY.h)*0.72;
+    const g2=vg.createRadialGradient(SKY.w/2,SKY.h/2,R*0.28,SKY.w/2,SKY.h/2,R);
+    g2.addColorStop(0,"rgba(0,0,0,0)");
+    g2.addColorStop(1,"rgba(0,0,0,0.42)");
+    vg.fillStyle=g2;
+    vg.fillRect(0,0,SKY.w,SKY.h);
+
+    SKY.shooting=[];
+  }
+
+  function spawnShootingStar(){
+    const rnd=xorshift32((SKY.seed ^ (Date.now()|0))|0);
+    const w=SKY.w,h=SKY.h;
+    const x=rnd()*w*1.2 - w*0.1;
+    const y=rnd()*h*0.30;
+    const ang=Math.PI*(0.87 + rnd()*0.18);
+    const sp=900 + rnd()*800;
+    SKY.shooting.push({x,y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, life:0, max:0.40 + rnd()*0.25});
+  }
+
+  function drawSky(ctx){
+    const w=orbitC.width,h=orbitC.height;
+    const exp = parseInt(exposure.value,10)/100;
+
+    const bg=ctx.createLinearGradient(0,0,0,h);
+    bg.addColorStop(0,`rgba(${Math.floor(4*exp)},${Math.floor(6*exp)},${Math.floor(14*exp)},1)`);
+    bg.addColorStop(1,`rgba(${Math.floor(1*exp)},${Math.floor(2*exp)},${Math.floor(6*exp)},1)`);
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,w,h);
+
+    if(SKY.milky){
+      ctx.globalAlpha=0.95;
+      ctx.drawImage(SKY.milky, sim.panX*0.03, sim.panY*0.03);
+      ctx.globalAlpha=1;
+    }
+
+    const bloomK=parseInt(bloom.value,10)/100;
+
+    for(const s of SKY.stars){
+      let x = (s.x + sim.panX*(0.05 + 0.10*(1/s.z))) % w;
+      let y = (s.y + sim.panY*(0.05 + 0.10*(1/s.z))) % h;
+      if(x<0) x+=w; if(y<0) y+=h;
+
+      const tw = (twinkle.checked && s.tw) ? (0.82 + 0.18*Math.sin(sim.t*s.tw + s.ph)) : 1.0;
+      const a  = s.a*tw*exp;
+
+      if(s.halo>0 && bloomK>0){
+        ctx.globalCompositeOperation="lighter";
+        ctx.globalAlpha=a*(0.08 + bloomK*0.18);
+        ctx.fillStyle=`rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},1)`;
+        ctx.beginPath(); ctx.arc(x,y,s.r*s.halo*(0.9+bloomK),0,Math.PI*2); ctx.fill();
+        ctx.globalCompositeOperation="source-over";
+      }
+
+      ctx.globalAlpha=a;
+      ctx.fillStyle=`rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},1)`;
+      ctx.beginPath(); ctx.arc(x,y,s.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    if(shooting.checked && Math.random()<0.0014) spawnShootingStar();
+    if(SKY.shooting.length){
+      ctx.save();
+      ctx.globalCompositeOperation="lighter";
+      ctx.strokeStyle="rgba(255,255,255,.85)";
+      ctx.lineWidth=1.4;
+      for(const s of SKY.shooting){
+        s.life += 1/60;
+        s.x += s.vx*(1/60);
+        s.y += s.vy*(1/60);
+        const a = clamp(1 - s.life/s.max, 0, 1);
+        ctx.globalAlpha = a*0.9;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.vx*0.015, s.y - s.vy*0.015);
+        ctx.stroke();
+      }
+      ctx.restore();
+      for(let i=SKY.shooting.length-1;i>=0;i--){
+        if(SKY.shooting[i].life>=SKY.shooting[i].max) SKY.shooting.splice(i,1);
+      }
+    }
+
+    if(vignette.checked && SKY.vignette){
+      ctx.globalAlpha=1;
+      ctx.drawImage(SKY.vignette,0,0);
+    }
+  }
+
+  // ---------------- Physics ----------------
+  function muPlanet(){ return sim.G*sim.M; }
+  function muMoon(){ return muPlanet()*(sim.moon.muRatio); }
+
+  function accelNBody(x,y){
+    const mp = muPlanet();
+    const r2 = x*x+y*y;
+    const r  = Math.sqrt(r2);
+    const eps=1e-9;
+    const denom = Math.max(r2*r, eps);
+    let ax = -mp*x/denom;
+    let ay = -mp*y/denom;
+
+    if(nbodyCB.checked){
+      const dx = x - sim.moon.x;
+      const dy = y - sim.moon.y;
+      const m2 = muMoon();
+      const rr2=dx*dx+dy*dy;
+      const rr = Math.sqrt(rr2);
+      const denom2 = Math.max(rr2*rr, eps);
+      ax += -m2*dx/denom2;
+      ay += -m2*dy/denom2;
+    }
+    return {ax,ay};
+  }
+
+  function stepVerlet(dt){
+    const a0=accelNBody(sim.x,sim.y);
+    sim.x += sim.vx*dt + 0.5*a0.ax*dt*dt;
+    sim.y += sim.vy*dt + 0.5*a0.ay*dt*dt;
+    const a1=accelNBody(sim.x,sim.y);
+    sim.vx += 0.5*(a0.ax+a1.ax)*dt;
+    sim.vy += 0.5*(a0.ay+a1.ay)*dt;
+  }
+
+  function energy(x,y,vx,vy){
+    const r=hypot(x,y);
+    let E = 0.5*(vx*vx+vy*vy) - muPlanet()/r;
+    if(nbodyCB.checked){
+      const dx=x-sim.moon.x, dy=y-sim.moon.y;
+      const rm=hypot(dx,dy);
+      E -= muMoon()/rm;
+    }
+    return E;
+  }
+
+  function elements(x,y,vx,vy){
+    const r=hypot(x,y);
+    const v2=vx*vx+vy*vy;
+    const E=0.5*v2 - muPlanet()/r;
+    const h = x*vy - y*vx;
+    const a = (E<0) ? (-muPlanet()/(2*E)) : Infinity;
+    const e2 = 1 + (2*E*h*h)/(muPlanet()*muPlanet());
+    const e  = e2>=0 ? Math.sqrt(e2) : NaN;
+    return {r,v:Math.sqrt(v2),E,h,a,e};
+  }
+
+  // ---------------- Atmosphere ----------------
+  function atmoEffects(dt){
+    if(!atmoCB.checked) return {heat:0, dragA:0};
+
+    const r = hypot(sim.x,sim.y);
+    const h = r - sim.planetRadius;
+    if(h<=0) return {heat:1, dragA:0};
+
+    const top = sim.atmoTop;
+    if(h>top) return {heat:0, dragA:0};
+
+    const dens = Math.exp(-h/(top*0.35)) * sim.atmoK;
+    const v = hypot(sim.vx,sim.vy);
+
+    const drag = dens * v*v * 0.0016;
+    if(v>1e-6){
+      sim.vx -= (sim.vx/v)*drag*dt;
+      sim.vy -= (sim.vy/v)*drag*dt;
+    }
+
+    const heat = clamp(dens * Math.pow(v/6.5, 3) * 0.75, 0, 1);
+    return {heat, dragA:drag};
+  }
+
+  // ---------------- Maneuver Node ----------------
+  function addNodeNow(){
+    const dvK=parseInt(dvScale.value,10)/100;
+    sim.node = {
+      t0: sim.t,
+      x: sim.x, y: sim.y, vx: sim.vx, vy: sim.vy,
+      dvPro: 0.8*dvK,
+      dvRetro: 0.0
+    };
+    showToast("Node added (now)");
+  }
+  function delNode(){ sim.node=null; showToast("Node removed"); }
+  function execNode(){
+    if(!sim.node) return;
+    const v = hypot(sim.vx,sim.vy);
+    if(v<1e-6) return;
+    const ux=sim.vx/v, uy=sim.vy/v;
+    const dv = sim.node.dvPro - sim.node.dvRetro;
+    sim.vx += ux*dv;
+    sim.vy += uy*dv;
+    showToast(`Burn executed Δv=${dv.toFixed(2)}`);
+    delNode();
+  }
+
+  function predictOrbitFromState(st, steps, dt){
+    const pts=[];
+    const local = {x:st.x,y:st.y,vx:st.vx,vy:st.vy};
+    for(let i=0;i<steps;i++){
+      const a0=accelPredict(local.x,local.y);
+      local.x += local.vx*dt + 0.5*a0.ax*dt*dt;
+      local.y += local.vy*dt + 0.5*a0.ay*dt*dt;
+      const a1=accelPredict(local.x,local.y);
+      local.vx += 0.5*(a0.ax+a1.ax)*dt;
+      local.vy += 0.5*(a0.ay+a1.ay)*dt;
+      pts.push({x:local.x,y:local.y});
+      const r=hypot(local.x,local.y);
+      if(!Number.isFinite(r) || r<sim.planetRadius || r>8000) break;
+    }
+    return pts;
+
+    function accelPredict(x,y){
+      const mp=muPlanet();
+      const r2=x*x+y*y;
+      const r=Math.sqrt(r2);
+      const eps=1e-9;
+      const denom=Math.max(r2*r,eps);
+      let ax=-mp*x/denom, ay=-mp*y/denom;
+      if(nbodyCB.checked){
+        const dx=x-sim.moon.x, dy=y-sim.moon.y;
+        const m2=muMoon();
+        const rr2=dx*dx+dy*dy;
+        const rr=Math.sqrt(rr2);
+        const denom2=Math.max(rr2*rr,eps);
+        ax += -m2*dx/denom2;
+        ay += -m2*dy/denom2;
+      }
+      return {ax,ay};
+    }
+  }
+
+  // ---------------- Trial ----------------
+  function buildGates(){
+    const rnd=xorshift32(sim.seed ^ 0xA53C9E2B);
+    const gates=[];
+    const baseR=150;
+    for(let i=0;i<sim.trial.gateCount;i++){
+      const ang=(i/sim.trial.gateCount)*Math.PI*2 + (rnd()*0.25-0.125);
+      const rr=baseR*(0.86 + rnd()*0.46);
+      gates.push({x:Math.cos(ang)*rr, y:Math.sin(ang)*rr, r: 16 + rnd()*10, flash:0});
+    }
+    sim.trial.gates=gates;
+  }
+
+  function startTrial(){
+    sim.trial.active=true;
+    sim.trial.finished=false;
+    sim.trial.time=0;
+    sim.trial.lap=0;
+    sim.trial.gateIndex=0;
+    sim.trial.laps=3;
+    sim.trial.gateCount=8;
+    buildGates();
+
+    sim.recording=true;
+    sim.inputLog=[];
+    sim.logAcc=0;
+
+    hardReset(false);
+    sim.running=true;
+    showToast("🏁 Trial started");
+  }
+
+  // ---------------- Camera transforms ----------------
+  function worldToScreen(wx,wy){
+    const cx=orbitC.width/2, cy=orbitC.height/2;
+    return { x: cx + wx*sim.camScale + sim.panX, y: cy + wy*sim.camScale + sim.panY };
+  }
+  function screenToWorld(sx,sy){
+    const cx=orbitC.width/2, cy=orbitC.height/2;
+    return { x: (sx - cx - sim.panX)/sim.camScale, y: (sy - cy - sim.panY)/sim.camScale };
+  }
+
+  function centerOnShip(weight=1){
+    const s=worldToScreen(sim.x,sim.y);
+    const cx=orbitC.width/2, cy=orbitC.height/2;
+
+    const v=hypot(sim.vx,sim.vy);
+    let lax=0, lay=0;
+    if(v>1e-6){
+      lax = (sim.vx/v) * Math.min(70, v*12) * sim.lookAhead;
+      lay = (sim.vy/v) * Math.min(70, v*12) * sim.lookAhead;
+    }
+    const targetX = cx - (s.x - cx) + (lax*sim.camScale);
+    const targetY = cy - (s.y - cy) + (lay*sim.camScale);
+
+    sim.panX += targetX*sim.spring*weight;
+    sim.panY += targetY*sim.spring*weight;
+  }
+
+  // Smooth "follow weight" transition
+  function updateFollowBlend(){
+    // followTarget controlled by Follow checkbox
+    sim.followTarget = followCB.checked ? 1.0 : 0.0;
+    sim.followWeight += (sim.followTarget - sim.followWeight) * sim.followSpring;
+    sim.followWeight = clamp(sim.followWeight, 0, 1);
+  }
+
+  // ---------------- INPUT: Google Maps feel ----------------
+  let lastHeat=0;
+  let mouseWorld={x:0,y:0};
+  const keys=new Map();
+
+  orbitC.addEventListener("contextmenu",(e)=>e.preventDefault());
+
+  function getCanvasScale(e){
+    const rect=orbitC.getBoundingClientRect();
+    return {rect, sx: orbitC.width/rect.width, sy: orbitC.height/rect.height};
+  }
+
+  function beginPan(sx,sy){
+    sim.dragging=true;
+    sim.dragStart={x:sx,y:sy};
+    sim.panStart={x:sim.panX,y:sim.panY};
+
+    // "maps": while dragging, temporarily reduce follow influence
+    // keep checkbox state, but blend weight down (not off)
+    // (snap back after release)
+    sim.followTarget = 0.0; // temporary
+  }
+
+  function movePan(sx,sy){
+    const dx = sx - sim.dragStart.x;
+    const dy = sy - sim.dragStart.y;
+    sim.panX = sim.panStart.x + dx;
+    sim.panY = sim.panStart.y + dy;
+  }
+
+  function endPan(){
+    sim.dragging=false;
+    // return followTarget to checkbox state
+    sim.followTarget = followCB.checked ? 1.0 : 0.0;
+  }
+
+  // Pointer events (mouse + touch)
+  orbitC.addEventListener("pointerdown",(e)=>{
+    orbitC.setPointerCapture(e.pointerId);
+    sim.dragPointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+
+    const {rect, sx, sy}=getCanvasScale(e);
+    const cx=(e.clientX-rect.left)*sx;
+    const cy=(e.clientY-rect.top)*sy;
+
+    // if node handle drag
+    if(e.pointerType==="mouse" && e.button===0 && sim.node){
+      const nodeS = worldToScreen(sim.node.x, sim.node.y);
+      const v=hypot(sim.node.vx, sim.node.vy);
+      if(v>1e-6){
+        const ux=sim.node.vx/v, uy=sim.node.vy/v;
+        const pro={x: nodeS.x + ux*80, y: nodeS.y + uy*80};
+        const ret={x: nodeS.x - ux*80, y: nodeS.y - uy*80};
+        const dp=hypot(pro.x-cx, pro.y-cy);
+        const dr=hypot(ret.x-cx, ret.y-cy);
+        if(dp<18){ sim.draggingHandle="pro"; return; }
+        if(dr<18){ sim.draggingHandle="retro"; return; }
+      }
+    }
+
+    // pinch start if 2 pointers
+    if(sim.dragPointers.size===2){
+      const pts=[...sim.dragPointers.values()];
+      const dx=pts[0].x-pts[1].x;
+      const dy=pts[0].y-pts[1].y;
+      sim.pinchStart={
+        dist: Math.hypot(dx,dy),
+        cam: sim.camScale,
+        panX: sim.panX,
+        panY: sim.panY,
+        mid: {x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2}
+      };
+      // reduce follow while pinching
+      sim.followTarget = 0.0;
+      return;
+    }
+
+    // pan start (left click OR touch)
+    if(e.pointerType!=="mouse" || e.button===0 || e.button===1){
+      beginPan(cx,cy);
+    }
+  });
+
+  orbitC.addEventListener("pointermove",(e)=>{
+    if(!sim.dragPointers.has(e.pointerId)) return;
+    sim.dragPointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+
+    const {rect, sx, sy}=getCanvasScale(e);
+    const cx=(e.clientX-rect.left)*sx;
+    const cy=(e.clientY-rect.top)*sy;
+
+    // mouse world readout
+    const w=screenToWorld(cx,cy);
+    mouseWorld=w;
+    mouseP.textContent=`${w.x.toFixed(1)}, ${w.y.toFixed(1)}`;
+
+    // node handle drag
+    if(sim.draggingHandle && sim.node){
+      const v=hypot(sim.node.vx, sim.node.vy);
+      if(v>1e-6){
+        const ux=sim.node.vx/v, uy=sim.node.vy/v;
+        const dx=cx-worldToScreen(sim.node.x, sim.node.y).x;
+        const dy=cy-worldToScreen(sim.node.x, sim.node.y).y;
+
+        // project to pro/retro
+        if(sim.draggingHandle==="pro"){
+          const proj = dx*(ux) + dy*(uy);
+          sim.node.dvPro = clamp((proj/140), 0, 6);
+        } else {
+          const proj = dx*(-ux) + dy*(-uy);
+          sim.node.dvRetro = clamp((proj/140), 0, 6);
+        }
+      }
+      return;
+    }
+
+    // pinch zoom
+    if(sim.dragPointers.size===2 && sim.pinchStart){
+      const pts=[...sim.dragPointers.values()];
+      const dx=pts[0].x-pts[1].x;
+      const dy=pts[0].y-pts[1].y;
+      const dist=Math.hypot(dx,dy);
+      const scale = dist / Math.max(1e-6, sim.pinchStart.dist);
+
+      // zoom around midpoint
+      const mid = {x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2};
+      const sxm=(mid.x-rect.left)*sx;
+      const sym=(mid.y-rect.top)*sy;
+
+      const before=screenToWorld(sxm,sym);
+      sim.camScale = clamp(sim.pinchStart.cam * scale, 0.20, 26);
+      const after=screenToWorld(sxm,sym);
+
+      sim.panX += (after.x-before.x)*sim.camScale;
+      sim.panY += (after.y-before.y)*sim.camScale;
+
+      // also allow 2-finger pan (maps)
+      const dxm=(mid.x - sim.pinchStart.mid.x)*sx;
+      const dym=(mid.y - sim.pinchStart.mid.y)*sy;
+      sim.panX = sim.pinchStart.panX + dxm;
+      sim.panY = sim.pinchStart.panY + dym;
+      return;
+    }
+
+    // pan move
+    if(sim.dragging){
+      movePan(cx,cy);
+    }
+  });
+
+  orbitC.addEventListener("pointerup",(e)=>{
+    sim.dragPointers.delete(e.pointerId);
+    sim.draggingHandle=null;
+
+    if(sim.dragPointers.size<2){
+      sim.pinchStart=null;
+    }
+
+    if(sim.dragPointers.size===0){
+      endPan();
+    }
+  });
+
+  orbitC.addEventListener("pointercancel",(e)=>{
+    sim.dragPointers.clear();
+    sim.dragging=false;
+    sim.pinchStart=null;
+    sim.draggingHandle=null;
+    endPan();
+  });
+
+  // Wheel zoom (stable, zoom to cursor)
+  orbitC.addEventListener("wheel",(e)=>{
+    e.preventDefault();
+    const {rect, sx, sy}=getCanvasScale(e);
+    const cx=(e.clientX-rect.left)*sx;
+    const cy=(e.clientY-rect.top)*sy;
+
+    const before=screenToWorld(cx,cy);
+    const delta=Math.sign(e.deltaY);
+    const factor=(delta>0)?0.90:1.11;
+    const target = clamp(sim.camScale*factor, 0.20, 26);
+
+    // smooth: velocity approach
+    sim.camScaleVel += (target - sim.camScale)*0.18;
+
+    // keep point under cursor stable
+    const after=screenToWorld(cx,cy);
+    sim.panX += (after.x-before.x)*sim.camScale;
+    sim.panY += (after.y-before.y)*sim.camScale;
+
+    // while zooming, reduce follow temporarily (maps feel)
+    sim.followTarget = 0.0;
+    // restore automatically shortly
+    clearTimeout(sim._zoomRestoreT);
+    sim._zoomRestoreT=setTimeout(()=>{ sim.followTarget = followCB.checked?1.0:0.0; }, 220);
+  }, {passive:false});
+
+  orbitC.addEventListener("dblclick", (e)=>{
+    // center & follow smoothly
+    followCB.checked = true;
+    sim.followTarget = 1.0;
+    showToast("Center + Follow");
+  });
+
+  // keyboard
+  window.addEventListener("keydown",(e)=>{
+    const k=e.key.toLowerCase();
+    keys.set(k,true);
+
+    if(e.key===" "){ e.preventDefault(); togglePlay(); }
+    if(k==="f"){ followCB.checked=!followCB.checked; showToast(`Follow ${followCB.checked?"ON":"OFF"}`); }
+    if(e.key==="Enter"){ toggleArenaFullscreen(); }
+    if(k==="n"){ addNodeNow(); }
+    if(e.key==="Delete"){ delNode(); }
+  });
+  window.addEventListener("keyup",(e)=>keys.set(e.key.toLowerCase(),false));
+
+  // ---------------- Mobile joystick ----------------
+  const isTouch = matchMedia("(pointer: coarse)").matches;
+  let joyActive=false;
+  let joyCenter=null;
+  let joyVec={x:0,y:0};
+
+  function setJoyVisible(show){ joy.style.display = show ? "block" : "none"; }
+  setJoyVisible(isTouch);
+
+  function joyToKeys(){
+    keys.set("w", joyVec.y<-0.25);
+    keys.set("s", joyVec.y> 0.25);
+    keys.set("a", joyVec.x<-0.25);
+    keys.set("d", joyVec.x> 0.25);
+  }
+
+  joy.addEventListener("pointerdown",(e)=>{
+    joyActive=true;
+    joy.setPointerCapture(e.pointerId);
+    const rect=joy.getBoundingClientRect();
+    joyCenter={x:rect.left+rect.width/2, y:rect.top+rect.height/2};
+  });
+  joy.addEventListener("pointermove",(e)=>{
+    if(!joyActive || !joyCenter) return;
+    const dx=e.clientX-joyCenter.x;
+    const dy=e.clientY-joyCenter.y;
+    const r=55;
+    const x=clamp(dx/r,-1,1);
+    const y=clamp(dy/r,-1,1);
+    joyVec={x,y};
+    nub.style.left = `${50 + x*30}%`;
+    nub.style.top  = `${50 + y*30}%`;
+    joyToKeys();
+  });
+  joy.addEventListener("pointerup",()=>{
+    joyActive=false;
+    joyVec={x:0,y:0};
+    nub.style.left="50%"; nub.style.top="50%";
+    joyToKeys();
+  });
+
+  // ---------------- UI wiring ----------------
+  function refreshLabels(){
+    atmoLbl.textContent=`atmo: ${atmoK.value}`;
+    moonRLbl.textContent=`moonR: ${moonR.value}`;
+    moonMLbl.textContent=`moonM: ${(parseInt(moonMass.value,10)/100).toFixed(2)}×`;
+    dvLbl.textContent=`Δv: ${(parseInt(dvScale.value,10)/100).toFixed(2)}`;
+    skyLbl.textContent=`sky: ${skyDen.value}`;
+    bloomLbl.textContent=`bloom: ${bloom.value}`;
+    expLbl.textContent=`exp: ${(parseInt(exposure.value,10)/100).toFixed(2)}`;
+  }
+  [atmoK,moonR,moonMass,dvScale,skyDen,bloom,exposure].forEach(el=>el.addEventListener("input",refreshLabels));
+  refreshLabels();
+
+  // Fullscreen
+  async function toggleArenaFullscreen(){
+    try{
+      if(!document.fullscreenElement){
+        await arenaWrap.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    }catch{
+      showToast("Fullscreen blocked");
+    }
+  }
+  btnFS.addEventListener("click", toggleArenaFullscreen);
+  document.addEventListener("fullscreenchange", ()=>setTimeout(()=>onResize(true), 50));
+
+  // Photo mode
+  function togglePhoto(){
+    sim.photoMode=!sim.photoMode;
+    const hud=$("hud");
+    hud.style.display = sim.photoMode ? "none" : "";
+    showToast(sim.photoMode ? "Photo mode ON" : "Photo mode OFF");
+  }
+  btnPhoto.addEventListener("click", togglePhoto);
+
+  // HUD
+  btnHUD.addEventListener("click", ()=>{
+    const hud=$("hud");
+    hud.style.display = (hud.style.display==="none") ? "" : "none";
+  });
+
+  // ---------------- Save/load cfg ----------------
+  const CFG_KEY="orbitrun_ultimate_cfg_v2";
+  function getCfg(){
+    return {
+      r0:r0I.value, v0:v0I.value, M:MI.value, G:GI.value, dt:dtI.value,
+      follow:followCB.checked, minimap:minimapCB.checked, orbits:orbitsCB.checked,
+      atmo:atmoCB.checked, nbody:nbodyCB.checked, collideMoon:collideMoonCB.checked,
+      atmoK:atmoK.value, moonR:moonR.value, moonMass:moonMass.value,
+      dvScale:dvScale.value, skyDen:skyDen.value, bloom:bloom.value, exposure:exposure.value,
+      vignette:vignette.checked, twinkle:twinkle.checked, shooting:shooting.checked,
+      craters:craters.checked, atmoGlow:atmoGlow.checked, trail:trailCB.checked,
+      mode: modeSel.value
+    };
+  }
+  function setCfg(c){
+    if(!c) return;
+    r0I.value=c.r0??r0I.value;
+    v0I.value=c.v0??v0I.value;
+    MI.value=c.M??MI.value;
+    GI.value=c.G??GI.value;
+    dtI.value=c.dt??dtI.value;
+
+    followCB.checked=!!c.follow;
+    minimapCB.checked=!!c.minimap;
+    orbitsCB.checked=!!c.orbits;
+
+    atmoCB.checked=!!c.atmo;
+    nbodyCB.checked=!!c.nbody;
+    collideMoonCB.checked=!!c.collideMoon;
+
+    atmoK.value=c.atmoK??atmoK.value;
+    moonR.value=c.moonR??moonR.value;
+    moonMass.value=c.moonMass??moonMass.value;
+
+    dvScale.value=c.dvScale??dvScale.value;
+    skyDen.value=c.skyDen??skyDen.value;
+    bloom.value=c.bloom??bloom.value;
+    exposure.value=c.exposure??exposure.value;
+
+    vignette.checked=!!c.vignette;
+    twinkle.checked=!!c.twinkle;
+    shooting.checked=!!c.shooting;
+
+    craters.checked=!!c.craters;
+    atmoGlow.checked=!!c.atmoGlow;
+    trailCB.checked=!!c.trail;
+
+    modeSel.value=c.mode??modeSel.value;
+
+    refreshLabels();
+    applyCfgToSim();
+    initSky();
+  }
+
+  btnSave.addEventListener("click",()=>{
+    localStorage.setItem(CFG_KEY, JSON.stringify(getCfg()));
+    showToast("Cfg saved");
+  });
+  btnLoad.addEventListener("click",()=>{
+    try{
+      const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");
+      if(!c){ showToast("No cfg"); return; }
+      setCfg(c);
+      showToast("Cfg loaded");
+    }catch{ showToast("Load failed"); }
+  });
+  btnClearSave.addEventListener("click",()=>{
+    localStorage.removeItem(CFG_KEY);
+    showToast("Cfg cleared");
+  });
+
+  // Run code export/import (simple)
+  function makeRunCode(){
+    const obj={ seed: sim.seed, cfg: getCfg() };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+  }
+  btnRunCode.addEventListener("click",()=>{
+    const code=makeRunCode();
+    navigator.clipboard?.writeText(code);
+    showToast("Run code copied");
+  });
+  btnImportRun.addEventListener("click",()=>{
+    const code=prompt("Paste run code:");
+    if(!code) return;
+    try{
+      const obj=JSON.parse(decodeURIComponent(escape(atob(code))));
+      if(obj.cfg) setCfg(obj.cfg);
+      if(obj.seed) sim.seed=obj.seed|0;
+      initSky();
+      hardReset(false);
+      showToast("Run imported");
+    }catch{
+      showToast("Invalid code");
+    }
+  });
+
+  // ---------------- Buttons ----------------
+  function togglePlay(){
+    sim.running=!sim.running;
+    btnPlay.textContent=sim.running?"⏸ Pause":"▶ Play";
+  }
+  btnPlay.addEventListener("click", togglePlay);
+  btnStep.addEventListener("click", ()=>{ if(!sim.running) stepOnce(); });
+  btnReset.addEventListener("click", ()=>hardReset(true));
+
+  btnTrial.addEventListener("click", ()=>{
+    modeSel.value="timetrial";
+    startTrial();
+  });
+
+  btnMap.addEventListener("click", ()=>{
+    sim.mapMode=!sim.mapMode;
+    showToast(`Map ${sim.mapMode?"ON":"OFF"}`);
+    // in map mode, allow you to freely pan (but still can keep follow checked, maps feel stays)
+  });
+
+  btnAddNode.addEventListener("click", addNodeNow);
+  btnDelNode.addEventListener("click", delNode);
+  btnExecNode.addEventListener("click", execNode);
+
+  // ---------------- Apply cfg to sim ----------------
+  function applyCfgToSim(){
+    sim.G=parseFloat(GI.value);
+    sim.M=parseFloat(MI.value);
+    sim.dt=parseFloat(dtI.value);
+
+    sim.atmoK=parseInt(atmoK.value,10)/100;
+    sim.moon.r=parseInt(moonR.value,10);
+    sim.moon.muRatio=parseInt(moonMass.value,10)/100;
+  }
+
+  // ---------------- Reset ----------------
+  function hardReset(show=true){
+    applyCfgToSim();
+    sim.t=0;
+    sim.x=parseFloat(r0I.value);
+    sim.y=0;
+    sim.vx=0;
+    sim.vy=parseFloat(v0I.value);
+    sim.heading=Math.PI/2;
+
+    sim.fuelCap=150; sim.fuel=150;
+    sim.trail=[];
+    sim.rewind=[];
+    sim.score=0;
+
+    sim.moon.ang=0;
+    sim.moon.x=sim.moon.r; sim.moon.y=0;
+
+    sim.node=null;
+    sim.draggingHandle=null;
+
+    sim.running=false;
+    btnPlay.textContent="▶ Play";
+
+    // keep camera but gently re-center
+    sim.followWeight = followCB.checked ? 1.0 : 0.0;
+    sim.followTarget = sim.followWeight;
+
+    if(show) showToast("Reset");
+  }
+
+  // ---------------- Drawing ----------------
+  function sunDir(t){
+    const a = -0.55 + Math.sin(t*0.02)*0.03;
+    return {x:Math.cos(a), y:Math.sin(a)};
+  }
+
+  function drawSphere(ctx, cx, cy, radius, baseRGB, t, opts={}){
+    const sun=sunDir(t);
+    const gx=cx - sun.x*radius*0.40;
+    const gy=cy - sun.y*radius*0.40;
+
+    const grad=ctx.createRadialGradient(gx,gy,radius*0.18,cx,cy,radius);
+    grad.addColorStop(0.00, `rgba(${baseRGB[0]+30},${baseRGB[1]+30},${baseRGB[2]+30},1)`);
+    grad.addColorStop(0.58, `rgba(${baseRGB[0]},${baseRGB[1]},${baseRGB[2]},1)`);
+    grad.addColorStop(1.00, `rgba(${Math.max(0,baseRGB[0]-90)},${Math.max(0,baseRGB[1]-90)},${Math.max(0,baseRGB[2]-90)},1)`);
+
+    ctx.save();
+    ctx.fillStyle=grad;
+    ctx.beginPath(); ctx.arc(cx,cy,radius,0,Math.PI*2); ctx.fill();
+
+    if(opts.atmo && atmoGlow.checked){
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=0.20;
+      ctx.strokeStyle="rgba(180,220,255,1)";
+      ctx.lineWidth=radius*0.16;
+      ctx.beginPath(); ctx.arc(cx,cy,radius*1.02,0,Math.PI*2); ctx.stroke();
+      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over";
+    }
+
+    ctx.globalAlpha=0.30;
+    ctx.fillStyle="rgba(0,0,0,1)";
+    ctx.beginPath();
+    ctx.arc(cx + sun.x*radius*0.62, cy + sun.y*radius*0.62, radius*1.10, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMoon(ctx, cx, cy, radius, t){
+    drawSphere(ctx, cx, cy, radius, [150,155,165], t, {atmo:false});
+    if(!craters.checked) return;
+
+    const rnd=xorshift32((sim.seed ^ 0xBADC0FFE)|0);
+    ctx.save();
+    ctx.globalAlpha=0.20;
+    ctx.globalCompositeOperation="multiply";
+    for(let i=0;i<26;i++){
+      const a=rnd()*Math.PI*2;
+      const rr=rnd()*radius*0.62;
+      const x=cx + Math.cos(a)*rr;
+      const y=cy + Math.sin(a)*rr;
+      const r=radius*(0.05 + rnd()*0.12);
+      ctx.fillStyle="rgba(0,0,0,1)";
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalCompositeOperation="screen";
+    ctx.globalAlpha=0.10;
+    for(let i=0;i<18;i++){
+      const a=rnd()*Math.PI*2;
+      const rr=rnd()*radius*0.65;
+      const x=cx + Math.cos(a)*rr;
+      const y=cy + Math.sin(a)*rr;
+      const r=radius*(0.05 + rnd()*0.10);
+      ctx.strokeStyle="rgba(255,255,255,1)";
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(x-1,y-1,r,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawShip(ctx, x,y, heading, alpha=1, ghost=false){
+    const s=worldToScreen(x,y);
+    const r=9* (ghost?0.95:1);
+    const ang=heading;
+    const p1={x:s.x + Math.cos(ang)*r, y:s.y + Math.sin(ang)*r};
+    const p2={x:s.x + Math.cos(ang+2.5)*r*0.85, y:s.y + Math.sin(ang+2.5)*r*0.85};
+    const p3={x:s.x + Math.cos(ang-2.5)*r*0.85, y:s.y + Math.sin(ang-2.5)*r*0.85};
+
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle=ghost?"rgba(255,255,255,.35)":"rgba(255,255,255,.92)";
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.closePath(); ctx.fill();
+
+    ctx.globalAlpha=alpha*(ghost?0.14:0.28);
+    ctx.fillStyle="rgba(154,215,255,1)";
+    ctx.beginPath(); ctx.arc(s.x,s.y,3.0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTrail(ctx){
+    if(!trailCB.checked) return;
+    if(sim.trail.length<2) return;
+    ctx.save();
+    ctx.globalAlpha=0.55;
+    ctx.strokeStyle="rgba(255,255,255,.18)";
+    ctx.lineWidth=1.6;
+    ctx.beginPath();
+    for(let i=0;i<sim.trail.length;i++){
+      const p=worldToScreen(sim.trail[i].x, sim.trail[i].y);
+      if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGates(ctx){
+    if(modeSel.value!=="timetrial") return;
+    for(let i=0;i<sim.trial.gates.length;i++){
+      const g0=sim.trial.gates[i];
+      g0.flash=Math.max(0, g0.flash - sim.dt*2.6);
+      const s=worldToScreen(g0.x,g0.y);
+      const next=(i===sim.trial.gateIndex);
+      ctx.save();
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha= next ? 0.95 : 0.30;
+      ctx.lineWidth=2.2;
+      ctx.strokeStyle= next ? "rgba(154,215,255,1)" : "rgba(255,255,255,0.30)";
+      ctx.beginPath(); ctx.arc(s.x,s.y,g0.r*sim.camScale,0,Math.PI*2); ctx.stroke();
+      ctx.globalAlpha = (0.18 + g0.flash*0.75);
+      ctx.lineWidth=6;
+      ctx.strokeStyle="rgba(154,215,255,0.18)";
+      ctx.beginPath(); ctx.arc(s.x,s.y,g0.r*sim.camScale*0.92,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawNodePreview(ctx){
+    if(!sim.node) return;
+    const v=hypot(sim.node.vx, sim.node.vy);
+    if(v<1e-6) return;
+    const ux=sim.node.vx/v, uy=sim.node.vy/v;
+    const dv = sim.node.dvPro - sim.node.dvRetro;
+    const st={ x:sim.node.x, y:sim.node.y, vx: sim.node.vx + ux*dv, vy: sim.node.vy + uy*dv };
+    const pts=predictOrbitFromState(st, 1600, sim.dt);
+    if(pts.length<2) return;
+
+    ctx.save();
+    ctx.globalAlpha=0.55;
+    ctx.strokeStyle="rgba(154,215,255,.22)";
+    ctx.lineWidth=1.6;
+    ctx.setLineDash([7,7]);
+    ctx.beginPath();
+    for(let i=0;i<pts.length;i++){
+      const p=worldToScreen(pts[i].x, pts[i].y);
+      if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawNode(ctx){
+    if(!sim.node) return;
+    const ns=worldToScreen(sim.node.x, sim.node.y);
+    const v=hypot(sim.node.vx, sim.node.vy);
+    if(v<1e-6) return;
+    const ux=sim.node.vx/v, uy=sim.node.vy/v;
+
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    ctx.globalAlpha=0.95;
+
+    ctx.fillStyle="rgba(255,255,255,.65)";
+    ctx.beginPath(); ctx.arc(ns.x,ns.y,4.2,0,Math.PI*2); ctx.fill();
+
+    const pro={x:ns.x+ux*80, y:ns.y+uy*80};
+    const ret={x:ns.x-ux*80, y:ns.y-uy*80};
+
+    ctx.strokeStyle="rgba(154,215,255,.35)";
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(ns.x,ns.y); ctx.lineTo(pro.x,pro.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ns.x,ns.y); ctx.lineTo(ret.x,ret.y); ctx.stroke();
+
+    ctx.fillStyle="rgba(154,215,255,.65)";
+    ctx.beginPath(); ctx.arc(pro.x,pro.y,7,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ret.x,ret.y,7,0,Math.PI*2); ctx.fill();
+
+    ctx.font=`12px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
+    ctx.fillStyle="rgba(255,255,255,.70)";
+    ctx.fillText("pro", pro.x+10, pro.y+4);
+    ctx.fillText("retro", ret.x+10, ret.y+4);
+
+    ctx.restore();
+  }
+
+  function drawMinimap(){
+    if(!minimapCB.checked) return;
+    m.clearRect(0,0,miniC.width,miniC.height);
+    m.fillStyle="rgba(0,0,0,.18)";
+    m.fillRect(0,0,miniC.width,miniC.height);
+
+    const cx=miniC.width/2, cy=miniC.height/2;
+    const scale=0.46;
+
+    m.fillStyle="rgba(180,200,255,.65)";
+    m.beginPath(); m.arc(cx,cy,6,0,Math.PI*2); m.fill();
+
+    m.fillStyle="rgba(220,220,220,.55)";
+    m.beginPath(); m.arc(cx+sim.moon.x*scale, cy+sim.moon.y*scale, 3, 0, Math.PI*2); m.fill();
+
+    if(modeSel.value==="timetrial" && sim.trial.gates.length){
+      for(let i=0;i<sim.trial.gates.length;i++){
+        const g0=sim.trial.gates[i];
+        const x=cx+g0.x*scale, y=cy+g0.y*scale;
+        const next=(i===sim.trial.gateIndex);
+        m.strokeStyle= next ? "rgba(154,215,255,.8)" : "rgba(255,255,255,.18)";
+        m.lineWidth= next ? 2 : 1;
+        m.beginPath(); m.arc(x,y,g0.r*scale,0,Math.PI*2); m.stroke();
+      }
+    }
+
+    m.fillStyle="rgba(255,255,255,.9)";
+    m.beginPath(); m.arc(cx+sim.x*scale, cy+sim.y*scale, 2.6, 0, Math.PI*2); m.fill();
+  }
+
+  function drawWorld(ctx){
+    const c=worldToScreen(0,0);
+    drawSphere(ctx, c.x, c.y, sim.planetRadius, [55,120,200], sim.t, {atmo: atmoCB.checked});
+
+    if(orbitsCB.checked && atmoCB.checked){
+      ctx.save();
+      ctx.globalAlpha=0.14;
+      ctx.strokeStyle="rgba(180,220,255,.35)";
+      ctx.lineWidth=1;
+      ctx.setLineDash([6,8]);
+      ctx.beginPath(); ctx.arc(c.x,c.y,(sim.planetRadius+sim.atmoTop)*sim.camScale,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    if(orbitsCB.checked){
+      ctx.save();
+      ctx.globalAlpha=0.10;
+      ctx.strokeStyle="rgba(255,255,255,.55)";
+      ctx.lineWidth=1;
+      ctx.setLineDash([5,7]);
+      ctx.beginPath(); ctx.arc(c.x,c.y,sim.moon.r*sim.camScale,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    const ms=worldToScreen(sim.moon.x, sim.moon.y);
+    drawMoon(ctx, ms.x, ms.y, sim.moon.radius, sim.t);
+
+    if(modeSel.value==="timetrial") drawGates(ctx);
+
+    if(sim.node){
+      drawNodePreview(ctx);
+      drawNode(ctx);
+    }
+
+    drawTrail(ctx);
+    drawShip(ctx, sim.x, sim.y, sim.heading, 1.0, false);
+
+    if(lastHeat>0.02){
+      const s=worldToScreen(sim.x,sim.y);
+      ctx.save();
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=clamp(lastHeat*0.55,0,0.55);
+      ctx.fillStyle="rgba(255,170,120,1)";
+      ctx.beginPath(); ctx.arc(s.x,s.y, 18*sim.camScale*0.15*(1+lastHeat*0.7),0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---------------- HUD ----------------
+  function updateHUD(){
+    const el=elements(sim.x,sim.y,sim.vx,sim.vy);
+    const r=el.r, v=el.v;
+    const E=energy(sim.x,sim.y,sim.vx,sim.vy);
+
+    hudR.textContent=r.toFixed(3);
+    hudV.textContent=v.toFixed(3);
+    hudE.textContent=E.toFixed(6);
+
+    hudHeat.textContent=`${Math.round(lastHeat*100)}%`;
+    hudType.textContent = (E<-1e-9) ? "BOUND" : (Math.abs(E)<=1e-9 ? "PARA" : "ESCAPE");
+
+    hudA.textContent=Number.isFinite(el.a)?el.a.toFixed(2):"—";
+    hudEc.textContent=Number.isFinite(el.e)?el.e.toFixed(4):"—";
+    if(el.E<0 && Number.isFinite(el.a) && Number.isFinite(el.e)){
+      const rp=el.a*(1-el.e);
+      const ra=el.a*(1+el.e);
+      hudRp.textContent=rp.toFixed(2);
+      hudRa.textContent=ra.toFixed(2);
+    } else {
+      hudRp.textContent="—";
+      hudRa.textContent="—";
+    }
+
+    hudNode.textContent=sim.node ? "YES" : "—";
+    hudDv.textContent=sim.node ? (sim.node.dvPro - sim.node.dvRetro).toFixed(2) : "—";
+
+    if(modeSel.value==="timetrial"){
+      hudLap.textContent=`${sim.trial.lap}/${sim.trial.laps}`;
+      hudGate.textContent=`${sim.trial.gateIndex+1}/${sim.trial.gateCount}`;
+      trialP.textContent = sim.trial.active ? `trial: ${sim.trial.time.toFixed(2)}` : (sim.trial.bestTime!=null ? `best: ${sim.trial.bestTime.toFixed(2)}` : "trial: —");
+    } else {
+      hudLap.textContent="—";
+      hudGate.textContent="—";
+      trialP.textContent="trial: —";
+    }
+
+    warnTxt.textContent="";
+    if(r < sim.planetRadius + 10) warnTxt.textContent="DANGER";
+    if(r < sim.planetRadius + 3) warnTxt.textContent="CRITICAL";
+
+    zoomP.textContent=`zoom: ${sim.camScale.toFixed(2)}×`;
+    stateP.textContent=sim.running?"running":"idle";
+  }
+
+  // ---------------- Thrusters ----------------
+  function applyThrusters(dt){
+    const rotSpeed=2.2;
+    if(keys.get("q")) sim.heading -= rotSpeed*dt;
+    if(keys.get("e")) sim.heading += rotSpeed*dt;
+
+    const hx=Math.cos(sim.heading), hy=Math.sin(sim.heading);
+    const px=Math.cos(sim.heading+Math.PI/2), py=Math.sin(sim.heading+Math.PI/2);
+    let tx=0,ty=0;
+
+    if(keys.get("w")){ tx+=hx; ty+=hy; }
+    if(keys.get("s")){ tx-=hx*0.65; ty-=hy*0.65; }
+    if(keys.get("d")){ tx+=px*0.85; ty+=py*0.85; }
+    if(keys.get("a")){ tx-=px*0.85; ty-=py*0.85; }
+    if(keys.get("x")){ tx=0; ty=0; }
+
+    const mag=hypot(tx,ty);
+    if(mag>0 && sim.fuel>0){
+      tx/=mag; ty/=mag;
+      const boost=keys.get("shift")===true;
+      const thrust=(boost?sim.thrust*sim.boostMul:sim.thrust)/Math.max(sim.mass,0.001);
+      sim.vx += tx*thrust*dt;
+      sim.vy += ty*thrust*dt;
+      sim.fuel = Math.max(0, sim.fuel - (boost?1.6:0.8)*dt);
+    }
+  }
+
+  // ---------------- Rewind buffer ----------------
+  function pushRewind(){
+    sim.rewind.push({
+      t:sim.t, x:sim.x,y:sim.y,vx:sim.vx,vy:sim.vy,heading:sim.heading,
+      panX:sim.panX,panY:sim.panY,camScale:sim.camScale,
+      moonX:sim.moon.x,moonY:sim.moon.y,moonAng:sim.moon.ang
+    });
+    if(sim.rewind.length>sim.rewindMax) sim.rewind.shift();
+  }
+
+  // ---------------- Step ----------------
+  function stepOnce(){
+    applyCfgToSim();
+
+    sim.moon.ang += (0.26 + sim.moon.muRatio*0.22) * sim.dt;
+    sim.moon.x = Math.cos(sim.moon.ang)*sim.moon.r;
+    sim.moon.y = Math.sin(sim.moon.ang)*sim.moon.r;
+
+    pushRewind();
+
+    applyThrusters(sim.dt);
+    stepVerlet(sim.dt);
+
+    const at=atmoEffects(sim.dt);
+    lastHeat=at.heat;
+
+    sim.t += sim.dt;
+
+    // trial timer (simple)
+    if(modeSel.value==="timetrial" && sim.trial.active && !sim.trial.finished){
+      sim.trial.time += sim.dt;
+      const g=sim.trial.gates[sim.trial.gateIndex];
+      if(g && hypot(sim.x-g.x, sim.y-g.y) < g.r){
+        g.flash=1.0;
+        sim.trial.gateIndex++;
+        if(sim.trial.gateIndex>=sim.trial.gateCount){
+          sim.trial.gateIndex=0;
+          sim.trial.lap++;
+          showToast(`Lap ${sim.trial.lap}/${sim.trial.laps}`);
+          if(sim.trial.lap>=sim.trial.laps){
+            sim.trial.finished=true;
+            sim.trial.active=false;
+            sim.running=false;
+            showToast("🏁 Finished!");
+            const t=sim.trial.time;
+            if(sim.trial.bestTime==null || t<sim.trial.bestTime) sim.trial.bestTime=t;
+          }
+        }
+      }
+    }
+
+    const r=hypot(sim.x,sim.y);
+    if(!Number.isFinite(r) || r < sim.planetRadius){
+      sim.running=false;
+      showToast("💥 Crash planet");
+    }
+
+    if(collideMoonCB.checked){
+      const dx=sim.x-sim.moon.x, dy=sim.y-sim.moon.y;
+      const rm=hypot(dx,dy);
+      if(rm < sim.moon.radius){
+        sim.running=false;
+        showToast("💥 Crash moon");
+      }
+    }
+
+    sim.trail.push({x:sim.x,y:sim.y});
+    if(sim.trail.length>sim.maxTrail) sim.trail.splice(0, sim.trail.length-sim.maxTrail);
+
+    // camera blending (maps feel)
+    updateFollowBlend();
+    if(sim.followWeight>0.001){
+      centerOnShip(sim.followWeight);
+    }
+
+    // zoom inertia
+    sim.camScaleVel *= 0.75;
+    sim.camScale += sim.camScaleVel;
+    sim.camScale = clamp(sim.camScale, 0.20, 26);
+  }
+
+  // ---------------- Render ----------------
+  function render(){
+    const scrubV=parseInt(scrub.value,10);
+    let snapshot=null;
+    if(scrubV<1000 && sim.rewind.length){
+      const idx=Math.floor((scrubV/1000) * (sim.rewind.length-1));
+      snapshot=sim.rewind[idx];
+      scrubLbl.textContent=`scrub: ${scrubV}`;
+    } else {
+      scrubLbl.textContent="scrub: live";
+    }
+
+    if(snapshot){
+      const save={...sim, moon:{...sim.moon}};
+      sim.x=snapshot.x; sim.y=snapshot.y; sim.vx=snapshot.vx; sim.vy=snapshot.vy; sim.heading=snapshot.heading; sim.t=snapshot.t;
+      sim.panX=snapshot.panX; sim.panY=snapshot.panY; sim.camScale=snapshot.camScale;
+      sim.moon.x=snapshot.moonX; sim.moon.y=snapshot.moonY; sim.moon.ang=snapshot.moonAng;
+
+      drawSky(o);
+      drawWorld(o);
+      drawMinimap();
+
+      // restore minimal
+      sim.x=save.x; sim.y=save.y; sim.vx=save.vx; sim.vy=save.vy; sim.heading=save.heading; sim.t=save.t;
+      sim.panX=save.panX; sim.panY=save.panY; sim.camScale=save.camScale;
+      sim.moon=save.moon;
+      return;
+    }
+
+    drawSky(o);
+    drawWorld(o);
+    drawMinimap();
+
+    if(sim.photoMode){
+      o.save();
+      o.globalAlpha=0.08;
+      o.fillStyle="rgba(255,255,255,1)";
+      for(let i=0;i<700;i++){
+        o.fillRect(Math.random()*orbitC.width, Math.random()*orbitC.height, 1, 1);
+      }
+      o.restore();
+    }
+  }
+
+  // ---------------- Resize ----------------
+  function onResize(regenSky=false){
+    const changed = resizeCanvasToDisplaySize(orbitC);
+    resizeCanvasToDisplaySize(miniC);
+    if(changed || regenSky) initSky();
+  }
+  window.addEventListener("resize", ()=>onResize(true));
+
+  // ---------------- 4K PNG export ----------------
+  function export4K(){
+    const W=3840, H=2160;
+    const tmp=document.createElement("canvas");
+    tmp.width=W; tmp.height=H;
+    const ctx=tmp.getContext("2d");
+
+    const saveCam={camScale:sim.camScale, panX:sim.panX, panY:sim.panY};
+    const sx=W/orbitC.width;
+    const sy=H/orbitC.height;
+    const scale=Math.min(sx,sy);
+    sim.camScale *= scale;
+    sim.panX *= scale;
+    sim.panY *= scale;
+
+    // draw simplified
+    const exp = parseInt(exposure.value,10)/100;
+    const bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,`rgba(${Math.floor(4*exp)},${Math.floor(6*exp)},${Math.floor(14*exp)},1)`);
+    bg.addColorStop(1,`rgba(${Math.floor(1*exp)},${Math.floor(2*exp)},${Math.floor(6*exp)},1)`);
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,W,H);
+
+    // use current sky assets scaled (good enough)
+    if(SKY.milky){
+      ctx.globalAlpha=0.95;
+      ctx.drawImage(SKY.milky, sim.panX*0.03, sim.panY*0.03, W, H);
+      ctx.globalAlpha=1;
+    }
+
+    // stars subset
+    const bloomK=parseInt(bloom.value,10)/100;
+    const sub=Math.min(SKY.stars.length, 2600);
+    for(let i=0;i<sub;i++){
+      const s=SKY.stars[i];
+      let x=(s.x + sim.panX*(0.05+0.10*(1/s.z))) % W;
+      let y=(s.y + sim.panY*(0.05+0.10*(1/s.z))) % H;
+      if(x<0) x+=W; if(y<0) y+=H;
+      const a=s.a*exp;
+      if(s.halo>0 && bloomK>0){
+        ctx.globalCompositeOperation="lighter";
+        ctx.globalAlpha=a*(0.08+bloomK*0.18);
+        ctx.fillStyle=`rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},1)`;
+        ctx.beginPath(); ctx.arc(x,y,s.r*s.halo*(0.9+bloomK),0,Math.PI*2); ctx.fill();
+        ctx.globalCompositeOperation="source-over";
+      }
+      ctx.globalAlpha=a;
+      ctx.fillStyle=`rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},1)`;
+      ctx.beginPath(); ctx.arc(x,y,s.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // draw world using existing functions by temporarily swapping orbitC dims
+    const origW=orbitC.width, origH=orbitC.height;
+    orbitC.width=W; orbitC.height=H;
+
+    drawWorld(ctx);
+
+    orbitC.width=origW; orbitC.height=origH;
+
+    sim.camScale=saveCam.camScale;
+    sim.panX=saveCam.panX;
+    sim.panY=saveCam.panY;
+
+    const a=document.createElement("a");
+    a.download="orbitrun_ultimate_4k.png";
+    a.href=tmp.toDataURL("image/png");
+    a.click();
+    showToast("4K PNG exported");
+  }
+  btnPNG.addEventListener("click", export4K);
+
+  // ---------------- Tools: scrub label ----------------
+  scrub.addEventListener("input", ()=>{
+    const v=parseInt(scrub.value,10);
+    scrubLbl.textContent = (v>=1000) ? "scrub: live" : `scrub: ${v}`;
+  });
+
+  // ---------------- Init labels + Sky ----------------
+  function init(){
+    onResize(true);
+    if(modeSel.value==="timetrial") buildGates();
+    hardReset(false);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------------- Main loop ----------------
+  let last=performance.now(), acc=0, cnt=0;
+  function loop(now){
+    const dtms=now-last; last=now;
+    acc+=dtms; cnt++;
+    if(acc>500){
+      fpsP.textContent=`fps: ${(1000*cnt/acc).toFixed(0)}`;
+      acc=0; cnt=0;
+    }
+
+    // when not dragging and follow checkbox is on, restore followTarget automatically
+    if(!sim.dragging && !sim.pinchStart){
+      sim.followTarget = followCB.checked ? 1.0 : 0.0;
+    }
+
+    if(sim.running){
+      const steps = Math.max(1, Math.min(6, Math.floor(dtms/16)));
+      for(let i=0;i<steps;i++) stepOnce();
+    } else {
+      // still animate camera blend + sky twinkle
+      sim.t += 0.016;
+      updateFollowBlend();
+      if(sim.followWeight>0.001 && followCB.checked){
+        centerOnShip(sim.followWeight*0.35);
+      }
+      sim.camScaleVel *= 0.75;
+      sim.camScale += sim.camScaleVel;
+      sim.camScale = clamp(sim.camScale, 0.20, 26);
+    }
+
+    render();
+    updateHUD();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------------- Hooks for follow checkbox ----------------
+  followCB.addEventListener("change", ()=>{
+    sim.followTarget = followCB.checked ? 1.0 : 0.0;
+    showToast(`Follow ${followCB.checked?"ON":"OFF"}`);
+  });
+
+  // ---------------- Nav quick keys ----------------
+  function maskFromKeys(){ return 0; } // reserved if you re-add ghost recording later
+
+  // ---------------- start ----------------
+  init();
+
+})();
+</script>
+</body>
+</html>
